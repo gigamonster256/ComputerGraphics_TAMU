@@ -26,6 +26,10 @@
         default = import ./shell.nix { inherit pkgs; };
       });
 
+      packages = forEachSystem (pkgs: {
+        L-1 = pkgs.callPackage ./L-1.nix { };
+      });
+
       formatter = forEachSystem (pkgs: pkgs.nixfmt-tree);
     };
 }
