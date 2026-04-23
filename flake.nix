@@ -29,6 +29,7 @@
       packages = forEachSystem (pkgs: {
         L-1 = pkgs.callPackage ./L-1.nix { };
         L00 = pkgs.callPackage ./L00.nix { };
+        L01 = pkgs.callPackage ./L01.nix { };
       });
 
       formatter = forEachSystem (pkgs: pkgs.nixfmt-tree);
