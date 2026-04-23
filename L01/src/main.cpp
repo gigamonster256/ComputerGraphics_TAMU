@@ -3,6 +3,7 @@
 #include <vector>
 #include <memory>
 #include <algorithm>
+#include <array>
 #include "Image.h"
 
 struct Color {
@@ -17,9 +18,7 @@ struct Point2D {
 };
 
 struct Triangle {
-    Point2D v1;
-    Point2D v2;
-    Point2D v3;
+    std::array<Point2D, 3> vertices;
 };
 
 struct BoundingBox {
@@ -31,13 +30,14 @@ struct BoundingBox {
 
 using namespace std;
 
-BoundingBox computeBoundingBox(const Triangle &tri) {
-    BoundingBox box;
-    box.xmin = min({tri.v1.x, tri.v2.x, tri.v3.x});
-    box.xmax = max({tri.v1.x, tri.v2.x, tri.v3.x});
-    box.ymin = min({tri.v1.y, tri.v2.y, tri.v3.y});
-    box.ymax = max({tri.v1.y, tri.v2.y, tri.v3.y});
-    return box;
+BoundingBox computeBoundingBox(const Triangle& tri) {
+    const auto& [v1, v2, v3] = tri.vertices;
+    return {min({v1.x, v2.x, v3.x}), max({v1.x, v2.x, v3.x}),
+            min({v1.y, v2.y, v3.y}), max({v1.y, v2.y, v3.y})};
+}
+
+inline Triangle makeTriangle(int x1, int y1, int x2, int y2, int x3, int y3) {
+    return {{Point2D{x1, y1}, Point2D{x2, y2}, Point2D{x3, y3}}};
 }
 
 void usage(const char* programName) {
@@ -50,33 +50,31 @@ int main(int argc, char **argv)
 		usage(argv[0]);
 		exit(1);
 	}
-	string filename(argv[1]);
-	int width = atoi(argv[2]);
-	int height = atoi(argv[3]);
+	const string filename(argv[1]);
+	const int width = atoi(argv[2]);
+	const int height = atoi(argv[3]);
 	
-	Triangle tri;
-	tri.v1.x = atoi(argv[4]);
-	tri.v1.y = atoi(argv[5]);
-	tri.v2.x = atoi(argv[6]);
-	tri.v2.y = atoi(argv[7]);
-	tri.v3.x = atoi(argv[8]);
-	tri.v3.y = atoi(argv[9]);
+	const Triangle tri = makeTriangle(
+	    atoi(argv[4]), atoi(argv[5]),
+	    atoi(argv[6]), atoi(argv[7]),
+	    atoi(argv[8]), atoi(argv[9])
+	);
 	
 	auto image = make_shared<Image>(width, height);
 	
-	BoundingBox box = computeBoundingBox(tri);
+	const BoundingBox box = computeBoundingBox(tri);
 	
-	Color cyan{0, 200, 255};
+	constexpr Color cyan{0, 200, 255};
 	for(int y = box.ymin; y <= box.ymax; ++y) {
-		for(int x = box.xmin; x <= box.xmax; ++x) {
-			image->setPixel(x, y, cyan.r, cyan.g, cyan.b);
-		}
+	    for(int x = box.xmin; x <= box.xmax; ++x) {
+	        image->setPixel(x, y, cyan.r, cyan.g, cyan.b);
+	    }
 	}
 	
-	Color red{255, 0, 0};
-	image->setPixel(tri.v1.x, tri.v1.y, red.r, red.g, red.b);
-	image->setPixel(tri.v2.x, tri.v2.y, red.r, red.g, red.b);
-	image->setPixel(tri.v3.x, tri.v3.y, red.r, red.g, red.b);
+	constexpr Color red{255, 0, 0};
+	for(const auto& vertex : tri.vertices) {
+	    image->setPixel(vertex.x, vertex.y, red.r, red.g, red.b);
+	}
 	
 	image->writeToFile(filename);
 	return 0;
